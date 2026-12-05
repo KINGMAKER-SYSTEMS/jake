@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node frontend/vercel-build.js",
+  "outputDirectory": "dist/frontend"
+}

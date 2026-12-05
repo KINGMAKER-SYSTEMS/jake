@@ -20,10 +20,8 @@ from datetime import datetime
 import argparse
 
 # Import configuration
-from config import PROJECT_ROOT, CONFIG_DIR
-
-# Database path
-DB_PATH = PROJECT_ROOT / 'tracker.db'
+from services.database import DB_PATH
+from src.utils.config import CONFIG_DIR
 
 
 def create_tables(conn):
@@ -357,8 +355,9 @@ def main():
             print("❌ Aborted.")
             return
 
+    conn = None
     try:
-        # Connect to database (creates it if it doesn't exist)
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(DB_PATH)
         print(f"📦 Connected to database: {DB_PATH}")
 

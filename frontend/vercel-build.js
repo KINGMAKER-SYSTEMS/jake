@@ -1,27 +1,25 @@
 #!/usr/bin/env node
-/**
- * Vercel build script to inject API base URL into frontend
- * This script replaces the API_BASE_URL placeholder in index.html
- */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("node:fs");
+const path = require("node:path");
 
-// Get API base URL from environment variable
-const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:5001/api/v1';
+const suppliedUrl = process.env.API_BASE_URL?.trim() || process.env.VITE_API_BASE_URL?.trim();
+const invalidUrl = "The frontend API base must be an HTTP(S) URL without credentials, a query, or a fragment.";
+let buildUrl;
+try {
+    buildUrl = new URL(suppliedUrl || "http://localhost:5001/api/v1");
+} catch {
+    throw new Error(invalidUrl);
+}
+if (!["http:", "https:"].includes(buildUrl.protocol) || buildUrl.username || buildUrl.password || buildUrl.search || buildUrl.hash) {
+    throw new Error(invalidUrl);
+}
+const apiBaseUrl = buildUrl.href.replace(/\/+$/, "");
 
-// Read index.html
-const indexPath = path.join(__dirname, 'index.html');
-let html = fs.readFileSync(indexPath, 'utf8');
-
-// Replace API_BASE_URL placeholder
-html = html.replace(
-    /window\.__API_BASE_URL__ = window\.__API_BASE_URL__ \|\|[\s\S]*?'http:\/\/localhost:5001\/api\/v1';/,
-    `window.__API_BASE_URL__ = '${API_BASE_URL}';`
-);
-
-// Write back
-fs.writeFileSync(indexPath, html, 'utf8');
-
-console.log(`✅ Injected API_BASE_URL: ${API_BASE_URL}`);
-
+const output = path.join(__dirname, "..", "dist", "frontend");
+fs.mkdirSync(output, { recursive: true });
+for (const asset of ["index.html", "css", "js"]) {
+    fs.cpSync(path.join(__dirname, asset), path.join(output, asset), { recursive: true });
+}
+fs.writeFileSync(path.join(output, "config.js"), `window.__API_BASE_URL__ = ${JSON.stringify(apiBaseUrl)};\n`);
+console.log("Built the dashboard in dist/frontend.");

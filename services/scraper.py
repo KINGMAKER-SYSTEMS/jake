@@ -3,20 +3,21 @@ Scraper service for integrating tiktok_analyzer.py with database
 """
 
 import subprocess
+import sys
 import re
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from config import PROJECT_ROOT
+from src.utils.config import PROJECT_ROOT
 from services.database import (
     ensure_account_exists,
     insert_or_update_video,
     create_scrape_log,
     update_account_last_scraped
 )
-from fetch_album_art import get_album_art, get_relative_image_path
+from src.utils.fetch_album_art import get_album_art, get_relative_image_path
 
 
 def parse_analyzer_output(output: str, username: str, start_date: Optional[str] = None, 
@@ -132,8 +133,8 @@ def scrape_account(username: str, session_id: str, settings: Dict) -> Tuple[str,
     try:
         # Build command
         cmd = [
-            'python3',
-            str(PROJECT_ROOT / 'tiktok_analyzer.py'),
+            sys.executable,
+            '-m', 'src.core.tiktok_analyzer',
             '--url', username,
             '--limit', str(settings.get('scrape_limit', 1000))
         ]
@@ -141,6 +142,7 @@ def scrape_account(username: str, session_id: str, settings: Dict) -> Tuple[str,
         # Run scraper with timeout
         process = subprocess.run(
             cmd,
+            cwd=PROJECT_ROOT,
             capture_output=True,
             text=True,
             timeout=600  # 10 minute timeout per account

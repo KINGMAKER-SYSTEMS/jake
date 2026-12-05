@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 # Get project root directory (directory containing this config file)
-PROJECT_ROOT = Path(__file__).parent.absolute()
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # ============================================================================
 # ACCOUNT CONFIGURATION

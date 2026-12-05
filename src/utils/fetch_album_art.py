@@ -12,16 +12,14 @@ from pathlib import Path
 from urllib.parse import quote
 import hashlib
 
-# Import configuration
-try:
+if __package__:
+    from . import config
+else:
     import config
-except ImportError:
-    print("ERROR: config.py not found.")
-    sys.exit(1)
 
 # Create album art directory
 ALBUM_ART_DIR = config.OUTPUT_DIR / 'album_art'
-ALBUM_ART_DIR.mkdir(exist_ok=True)
+ALBUM_ART_DIR.mkdir(parents=True, exist_ok=True)
 
 def get_song_hash(song_title, artist_name):
     """Generate a hash for the song to use as filename"""

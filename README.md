@@ -16,8 +16,7 @@ The Warner Sound Tracker helps you:
 ## Quick Start
 
 ### Prerequisites
-- Python 3.7 or higher
-- `yt-dlp` installed ([installation guide](https://github.com/yt-dlp/yt-dlp#installation))
+- Python 3.11 or higher for current dependencies
 
 ### Installation
 
@@ -79,14 +78,28 @@ See [docs/TRACKER_DOCUMENTATION.md](docs/TRACKER_DOCUMENTATION.md) for detailed 
 ## Usage Examples
 
 ### Start the Web Dashboard
+
+Run `bash scripts/start_ui.sh` from the checkout. It installs dependencies in
+the repository's virtual environment, initializes the SQLite schema, and starts
+the dashboard at `http://localhost:5001`.
+
+To use an existing Python environment, install `requirements.txt`, then run:
+
 ```bash
-python3 src/web/web_ui.py
-# Visit http://localhost:5001 in your browser
+python3 -m src.database.init_db
+python3 -m src.web.web_ui
 ```
+
+The backend and database initializer both use `DATABASE_PATH` when supplied.
+The production start command is `bash scripts/start_backend.sh`.
+
+For the standalone frontend build, set `API_BASE_URL` to the backend's
+`/api/v1` URL and run `node frontend/vercel-build.js`. Vercel serves
+`dist/frontend`. The build defaults to `http://localhost:5001/api/v1`.
 
 ### Analyze a Single Account
 ```bash
-python3 src/core/tiktok_analyzer.py --url @username --limit 20
+python3 -m src.core.tiktok_analyzer --url @username --limit 20
 ```
 
 ### Run Full Network Scrape

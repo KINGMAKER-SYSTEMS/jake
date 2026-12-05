@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 from contextlib import contextmanager
 
-from config import PROJECT_ROOT
+from src.utils.config import PROJECT_ROOT
 import os
 
 # Database path - can be overridden by environment variable (for Railway)
@@ -366,7 +366,7 @@ def get_sounds_by_session(session_id: str) -> List[Dict]:
                 AVG(v.engagement_rate) as avg_engagement_rate
             FROM sounds s
             JOIN videos v ON s.id = v.sound_id
-            WHERE v.id IN (
+            WHERE v.video_id IN (
                 SELECT DISTINCT vh.video_id
                 FROM video_history vh
                 WHERE vh.session_id = ?
