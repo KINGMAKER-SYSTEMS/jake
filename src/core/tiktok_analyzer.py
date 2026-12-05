@@ -10,7 +10,7 @@ import subprocess
 import json
 import re
 from datetime import datetime
-from extract_sound_id import extract_sound_id_from_video
+from src.analysis.extract_sound_id import extract_sound_id_from_video
 
 def get_profile_username(url_or_username):
     """Extract username from TikTok profile URL or handle"""
@@ -37,7 +37,7 @@ def scrape_profile_videos_detailed(profile_url, limit=10):
 
     # Use yt-dlp to get full video metadata
     cmd = [
-        'yt-dlp',
+        sys.executable, '-m', 'yt_dlp',
         '--flat-playlist',
         '--dump-json',
         '--playlist-end', str(limit * 3),  # Fetch more to ensure we get enough

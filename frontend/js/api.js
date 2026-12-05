@@ -2,19 +2,13 @@
  * API Client for Warner Sound Tracker Backend
  */
 
-// API base URL - will be set from environment or default to localhost
-// For Vercel: The API URL will be injected via window.__API_BASE_URL__
-// For local development: defaults to localhost
-// Priority: window.__API_BASE_URL__ > environment variable > default
-let API_BASE_URL = 'http://localhost:5001/api/v1';
+const API_BASE_URL = window.__API_BASE_URL__ || "http://localhost:5001/api/v1";
 
-// Check for injected API URL (set in index.html)
-if (typeof window !== 'undefined' && window.__API_BASE_URL__) {
-    API_BASE_URL = window.__API_BASE_URL__;
-}
-// Fallback: check for environment variable (for build-time injection)
-else if (typeof process !== 'undefined' && process.env && process.env.VITE_API_BASE_URL) {
-    API_BASE_URL = process.env.VITE_API_BASE_URL;
+class ApiError extends Error {
+    constructor(status, message) {
+        super(message);
+        this.status = status;
+    }
 }
 
 class ApiClient {
@@ -37,7 +31,7 @@ class ApiClient {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || `HTTP ${response.status}`);
+                throw new ApiError(response.status, data.error || `HTTP ${response.status}`);
             }
 
             return data;

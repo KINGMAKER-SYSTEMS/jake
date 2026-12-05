@@ -9,30 +9,31 @@ A Flask-based web interface for managing the Warner Sound tracking workflow:
 4. Report: Generate analytics and live reports
 
 Usage:
-    python3 web_ui.py
-    Then open http://localhost:5000 in your browser
+    python3 -m src.web.web_ui
+    Then open http://localhost:5001 in your browser
 """
 
 import csv
 import json
 import subprocess
+import sys
 import threading
 import re
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from flask import Flask, render_template, request, jsonify, send_from_directory, send_file
+from flask import Flask, Response, request, jsonify, send_from_directory, send_file
 from flask_cors import CORS
-from config import ACCOUNTS, PROJECT_ROOT, OUTPUT_DIR, DATA_DIR
+from src.utils.config import ACCOUNTS, PROJECT_ROOT, OUTPUT_DIR, DATA_DIR
 import zipfile
 import io
 
 # Import album art fetcher
-from fetch_album_art import get_album_art, get_relative_image_path
+from src.utils.fetch_album_art import get_album_art, get_relative_image_path
 
 # Import sound ID extraction
-from extract_sound_id import extract_sound_id_from_music_link
+from src.analysis.extract_sound_id import extract_sound_id_from_music_link
 
 # Import CSV generator
 from utils.csv_generator import generate_csv_files_from_videos
@@ -53,7 +54,7 @@ from services.database import (
 )
 import time
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=PROJECT_ROOT / "frontend", static_url_path="")
 
 # Load configuration from environment variables
 import os
@@ -162,8 +163,8 @@ def scrape_account_background(session_id, username, settings):
     try:
         # Build command
         cmd = [
-            'python3',
-            str(PROJECT_ROOT / 'tiktok_analyzer.py'),
+            sys.executable,
+            '-m', 'src.core.tiktok_analyzer',
             '--url', username,
             '--limit', str(settings.get('scrape_limit', 1000))
         ]
@@ -171,6 +172,7 @@ def scrape_account_background(session_id, username, settings):
         # Run scraper with timeout
         result = subprocess.run(
             cmd,
+            cwd=PROJECT_ROOT,
             capture_output=True,
             text=True,
             timeout=600  # 10 minute timeout per account
@@ -499,7 +501,12 @@ def load_filtered_data(session_id=None, sound_keys=None):
 @app.route('/')
 def index():
     """Main dashboard."""
-    return render_template('index.html')
+    return app.send_static_file("index.html")
+
+
+@app.get("/config.js")
+def frontend_config():
+    return Response('window.__API_BASE_URL__ = "/api/v1";\n', content_type="application/javascript")
 
 
 @app.route('/api/settings', methods=['GET', 'POST'])
@@ -1180,4 +1187,4 @@ if __name__ == '__main__':
     print("Press Ctrl+C to stop")
     print("=" * 60)
 
-    app.run(debug=debug, host='0.0.0.0', port=port)
+    app.run(debug=debug, host=os.getenv('WEB_HOST', '127.0.0.1'), port=port)

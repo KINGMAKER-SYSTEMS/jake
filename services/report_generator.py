@@ -7,7 +7,7 @@ from datetime import datetime
 from collections import defaultdict
 from typing import Dict, List, Optional
 
-from config import OUTPUT_DIR
+from src.utils.config import OUTPUT_DIR
 from services.database import get_videos_by_session, get_sounds_by_session, get_all_sessions
 
 

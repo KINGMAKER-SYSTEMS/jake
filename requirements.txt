@@ -2,6 +2,8 @@
 
 # Web UI
 Flask>=2.3.0
+Flask-Cors>=5.0.0
+gunicorn>=23.0.0
 
 # Excel file generation
 openpyxl>=3.0.0

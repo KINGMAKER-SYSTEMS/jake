@@ -26,6 +26,8 @@ Thumbs.db
 
 # Output files (generated reports)
 *.html
+!/frontend/index.html
+/dist/
 *.xlsx
 *.log
 

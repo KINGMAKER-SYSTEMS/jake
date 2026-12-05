@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
-from config import PROJECT_ROOT, OUTPUT_DIR
+from src.utils.config import OUTPUT_DIR
 from services.database import (
     ensure_account_exists,
     ensure_sound_exists,
@@ -16,7 +16,8 @@ from services.database import (
     create_scrape_session,
     update_scrape_session,
     create_scrape_log,
-    get_db_connection
+    get_db_connection,
+    DB_PATH,
 )
 
 # JSON file paths
@@ -154,9 +155,8 @@ def main():
     print()
     
     # Check if database exists
-    db_path = PROJECT_ROOT / 'tracker.db'
-    if not db_path.exists():
-        print("❌ Database not found. Please run: python3 init_db.py")
+    if not DB_PATH.exists():
+        print("❌ Database not found. Please run: python3 -m src.database.init_db")
         sys.exit(1)
     
     # Backup JSON files

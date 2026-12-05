@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 # Get project root
-PROJECT_ROOT = Path(__file__).parent.absolute()
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = PROJECT_ROOT / 'frontend'
 PORT = 8000
 

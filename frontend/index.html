@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warner Sound Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="config.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/components.js"></script>
+  <script defer src="js/dashboard.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="header"><h1>Warner Sound Tracker</h1></header>
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button type="button" class="tab-btn active" data-tab="dashboard" aria-pressed="true">Dashboard</button>
+      <button type="button" class="tab-btn" data-tab="sessions" aria-pressed="false">Sessions</button>
+      <button type="button" class="tab-btn" data-tab="videos" aria-pressed="false">Videos</button>
+      <button type="button" class="tab-btn" data-tab="sounds" aria-pressed="false">Sounds</button>
+      <button type="button" class="tab-btn" data-tab="reports" aria-pressed="false">Reports</button>
+    </nav>
+
+    <section id="dashboard" class="tab-content active" aria-label="Dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="stat-total-videos">0</div><div class="stat-label">Videos</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-total-sounds">0</div><div class="stat-label">Sounds</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-total-accounts">0</div><div class="stat-label">Accounts</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-total-views">0</div><div class="stat-label">Views</div></div>
+      </div>
+      <div class="section">
+        <h2>Recent sessions</h2>
+        <div id="recent-sessions" class="sessions-list"><p class="loading">Loading sessions…</p></div>
+      </div>
+    </section>
+
+    <section id="sessions" class="tab-content section" aria-labelledby="sessions-title">
+      <h2 id="sessions-title">Sessions</h2>
+      <div id="sessions-list" class="sessions-list"></div>
+    </section>
+
+    <section id="videos" class="tab-content section" aria-labelledby="videos-title">
+      <h2 id="videos-title">Videos</h2>
+      <div class="filters">
+        <input id="video-search" class="search-input" type="search" aria-label="Search videos" placeholder="Search videos">
+        <select id="video-account-filter" class="filter-select" aria-label="Filter by account"><option value="">All accounts</option></select>
+        <select id="video-sound-filter" class="filter-select" aria-label="Filter by sound"><option value="">All sounds</option></select>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr>
+            <th scope="col">Account</th><th scope="col">Song</th><th scope="col">Artist</th>
+            <th scope="col">Views</th><th scope="col">Likes</th><th scope="col">Engagement</th>
+            <th scope="col">Uploaded</th><th scope="col">Link</th>
+          </tr></thead>
+          <tbody id="videos-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sounds" class="tab-content section" aria-labelledby="sounds-title">
+      <h2 id="sounds-title">Sounds</h2>
+      <div id="sounds-list" class="sounds-list"></div>
+    </section>
+
+    <section id="reports" class="tab-content section" aria-labelledby="reports-title">
+      <h2 id="reports-title">Reports</h2>
+      <div class="report-controls">
+        <button type="button" class="btn btn-primary" id="generate-report-btn">Generate report</button>
+        <button type="button" class="btn btn-secondary" id="download-report-btn" disabled>Download JSON</button>
+      </div>
+      <div class="report-status" id="report-status" role="status"></div>
+    </section>
+  </main>
+</body>
+</html>
